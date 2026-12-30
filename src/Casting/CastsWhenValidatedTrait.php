@@ -64,7 +64,7 @@ trait CastsWhenValidatedTrait
      */
     public function sanitised(array|int|string|null $key = null, mixed $default = null): mixed
     {
-        $this->sanitised = (new Caster($this->casts(), []))
+        $this->sanitised = (new Caster($this->casts()))
             ->setDateFormat($this->dateFormat)
             ->cast($this->validated());
 

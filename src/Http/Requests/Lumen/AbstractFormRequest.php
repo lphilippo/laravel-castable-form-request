@@ -13,6 +13,9 @@ use Laravel\Lumen\Http\Request;
 use LPhilippo\CastableFormRequest\Provider\DefaultValueProvider;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
+/**
+ * @deprecated Lumen support will be removed in 0.4.0.
+ */
 abstract class AbstractFormRequest extends Request implements ValidatesWhenResolved
 {
     use ValidatesWhenResolvedTrait;

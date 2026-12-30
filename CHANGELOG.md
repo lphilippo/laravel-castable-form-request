@@ -6,15 +6,21 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
 
-## [Unreleased]
+## [0.3.4] - 2026-12-30
 
-**Added**
+**Deprecated**
+
+* Support for Lumen, which will be removed in 0.4.0.
 
 **Changed**
 
+* Casting a list or map now takes time in proportion to its number of items, instead of to the square of it.
+* `composer.json` now states what the code already needed: PHP 8.0, `illuminate/contracts` and `illuminate/database`.
+
 **Fixed**
 
-**Removed**
+* In Laravel, form requests were authorized and validated twice.
+* Casting a nested date with a time failed with `Call to undefined method getConnection()`. Nested dates now also follow `$dateFormat`.
 
 
 ## [0.3.3] - 2023-09-13

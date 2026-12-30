@@ -42,6 +42,16 @@ class Caster
     }
 
     /**
+     * The standard implementation falls back on the database connection, which we don't have.
+     *
+     * @return string
+     */
+    public function getDateFormat()
+    {
+        return $this->dateFormat ?: 'Y-m-d H:i:s';
+    }
+
+    /**
      * Casts the given data based on the defined casting rules.
      *
      * @param array $data
@@ -52,6 +62,7 @@ class Caster
     {
         foreach ($data as $key => $value) {
             $castTo = Arr::get($this->casts, $key);
+            $isWildcard = false;
 
             if ($castTo === null) {
                 if (Arr::first(array_keys($this->casts)) === '*') {
@@ -59,6 +70,7 @@ class Caster
 
                     // Add additional cast key to satisfy the underlying casts detecting.
                     $this->casts[$key] = $castTo;
+                    $isWildcard = true;
                 } else {
                     continue;
                 }
@@ -71,6 +83,11 @@ class Caster
                 );
             } else {
                 $data[$key] = $this->castAttribute($key, $value);
+            }
+
+            if ($isWildcard) {
+                // Otherwise every key has to go through the casts of all keys before it.
+                unset($this->casts[$key]);
             }
         }
 
@@ -130,28 +147,33 @@ class Caster
         }
 
         if (Arr::isAssoc($data)) {
-            return (new self($casts))->cast($data);
+            return $this->nestedCaster($casts)->cast($data);
         }
 
-        $castKeys = [];
-        $castData = [];
+        // The casts are the same for every item, so they only need to be resolved once. We have
+        // to use a textual key, to keep allowing use of `hasAttributes`.
+        $itemKey = 'item';
+        $itemCasts = [];
 
-        // We have to prepend textual keys, to keep allowing use of `hasAttributes`
-        foreach ($data as $key => $value) {
-            $paramKey = sprintf('param%d', $key);
-            $castData[$paramKey] = $value;
-
-            foreach ($casts as $castKey => $castValue) {
-                $castKeys[Str::replaceFirst('*', $paramKey, $castKey)] = $castValue;
-            }
+        foreach ($casts as $castKey => $castValue) {
+            $itemCasts[Str::replaceFirst('*', $itemKey, $castKey)] = $castValue;
         }
 
-        return array_values(
-            (new self(
-                $castKeys
-            ))->cast(
-                $castData
-            )
-        );
+        // Every item needs its own caster, as `hasAttributes` caches class casts by key.
+        return array_map(function ($value) use ($itemCasts, $itemKey) {
+            return $this->nestedCaster($itemCasts)->cast([$itemKey => $value])[$itemKey];
+        }, array_values($data));
+    }
+
+    /**
+     * Create a caster for nested data, with the same date format.
+     *
+     * @param array $casts
+     *
+     * @return self
+     */
+    protected function nestedCaster(array $casts)
+    {
+        return (new self($casts))->setDateFormat($this->getDateFormat());
     }
 }

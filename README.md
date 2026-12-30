@@ -21,6 +21,8 @@ composer require lphilippo/laravel-castable-form-request
 
 ## Configuration for Lumen
 
+> Support for Lumen is deprecated and will be removed in 0.4.0.
+
 To use the form-requests in Lumen, you will only need to register the service provider in `bootstrap/app.php`.
 
 ```php
@@ -127,6 +129,7 @@ Similar to standard validation rules, also casting rules can be nested. For exam
             'products.*.id' => 'int',
             'products.*.category_id' => 'array',
             'products.*.category_id.*' => 'int',
+        ];
     }
 ```
 
@@ -142,6 +145,7 @@ Although this can be written shorter by only defining the dot notation, as the a
         return [
             'products.*.id' => 'int',
             'products.*.category_id.*' => 'int',
+        ];
     }
 ```
 
@@ -153,12 +157,13 @@ The same nested approach can be applied to default values. However, it needs to 
     /**
      * @inheritdoc
      */
-    public function casts()
+    public function defaults()
     {
         return [
             'status' => 'pending',
             'products.*.status' => 'available',
             'provider.country.currency' => 'EUR',
+        ];
     }
 ```
 
