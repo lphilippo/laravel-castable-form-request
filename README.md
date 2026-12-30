@@ -5,7 +5,7 @@
 [![Latest Stable Version](https://poser.pugx.org/lphilippo/laravel-castable-form-request/v/stable.svg)](https://packagist.org/packages/lphilippo/laravel-castable-form-request)
 [![License](https://poser.pugx.org/lphilippo/laravel-castable-form-request/license.svg)](https://github.com/lphilippo/laravel-castable-form-request)
 
-First of all, you can now use Laravel-like form-requests within Lumen. Additionally you can extend your FormRequests with default values and (nested!) casting, to have full control over the data that enters your application. It's important to note that also for nested array, validation rules are required for each property, as otherwise the property will be omitted from the sanitised result.
+Extend your Laravel FormRequests with default values and (nested!) casting, to have full control over the data that enters your application. It's important to note that also for nested array, validation rules are required for each property, as otherwise the property will be omitted from the sanitised result.
 
 The `defaults()` are combined with the data source of the request prior to validation, whereas the `casts()` are being applied once validation is succesfull. By enforcing this order, the casts can be used to control in which type the data is provided to the application, regardless of the validation of the user data. This is especially usefull for working with `Carbon` dates internally.
 
@@ -19,25 +19,11 @@ composer require lphilippo/laravel-castable-form-request
 ```
 
 
-## Configuration for Lumen
-
-> Support for Lumen is deprecated and will be removed in 0.4.0.
-
-To use the form-requests in Lumen, you will only need to register the service provider in `bootstrap/app.php`.
-
-```php
-$app->register(LPhilippo\CastableFormRequest\ServiceProvider::class);
-```
-
-## Usage in Lumen
-
-Simply extend your own form-request from `LPhilippo\CastableFormRequest\Http\Requests\LumenFormRequest` and add the rules, casts and defaults that you need.
-
-## Usage in Laravel
+## Usage
 
 As the `FormRequest` of this package should not be used over the standard one of Laravel (unless you have no need for the redirect actions), all functionality can still be achieved with a bit more code.
 
-The `FormRequest` simply extends the base class and adds the `LPhilippo\CastableFormRequest\Casting\CastsWhenValidatedTrait`. This will allow the `casts()` to be applied, but in order to make use of the `defaults()` as well, please add the following code to your class:
+The `FormRequest` simply extends the base class and adds the `LPhilippo\CastableFormRequest\Casting\CastsWhenValidatedTrait`. This will allow the `casts()` to be applied, but in order to make use of the `defaults()` as well, please add the following code to your class, with `LPhilippo\CastableFormRequest\Provider\DefaultValueProvider` imported:
 
 ```php
     /**
@@ -48,9 +34,9 @@ The `FormRequest` simply extends the base class and adds the `LPhilippo\Castable
     public function prepareForValidation()
     {
         return $this->replace(
-            array_merge(
-                $this->defaults(),
-                $this->all()
+            DefaultValueProvider::apply(
+                $this->all(),
+                $this->defaults()
             )
         );
     }

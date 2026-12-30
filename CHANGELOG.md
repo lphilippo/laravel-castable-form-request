@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
 
+## [0.4.0] - 2026-12-30
+
+**Removed**
+
+* Support for Lumen: `LumenFormRequest` and `Lumen\AbstractFormRequest`.
+* `ServiceProvider`, as Laravel validates form requests itself. Remove it from the providers in `config/app.php` or `bootstrap/providers.php` if you registered it there.
+
+
 ## [0.3.4] - 2026-12-30
 
 **Deprecated**

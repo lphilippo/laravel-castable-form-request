@@ -1,7 +1,7 @@
 
 {
     "name": "lphilippo/laravel-castable-form-request",
-    "description": "Laravel/Lumen package to add Eloquent-like casts to Form Requests.",
+    "description": "Laravel package to add Eloquent-like casts to Form Requests.",
     "license": "MIT",
     "authors": [
         {
@@ -33,12 +33,5 @@
     "scripts": {
         "test": "vendor/bin/phpunit --colors=always"
     },
-    "minimum-stability": "stable",
-    "extra": {
-        "laravel": {
-            "providers": [
-                "LPhilippo\\CastableFormRequest\\ServiceProvider"
-            ]
-        }
-    }
+    "minimum-stability": "stable"
 }
