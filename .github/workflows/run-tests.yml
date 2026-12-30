@@ -24,10 +24,13 @@ jobs:
       uses: shivammathur/setup-php@master
       with:
         php-version: ${{ matrix.php-versions }}
-        extension-csv: dom, mbstring
+        extensions: dom, mbstring
     - name: Check PHP Version
       run: php -v
     - name: Install composer
+      # PHP 8.0 and 8.1 only support Laravel versions that Composer blocks for known vulnerabilities.
+      env:
+        COMPOSER_NO_SECURITY_BLOCKING: 1
       run: cd $GITHUB_WORKSPACE && composer install
     - name: Run tests
       run: cd $GITHUB_WORKSPACE && composer run test
