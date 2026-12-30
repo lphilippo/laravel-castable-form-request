@@ -35,12 +35,14 @@ The `FormRequest` simply extends the base class and adds the `LPhilippo\Castable
     {
         return $this->replace(
             DefaultValueProvider::apply(
-                $this->all(),
+                $this->input(),
                 $this->defaults()
             )
         );
     }
 ```
+
+Use `input()` here instead of `all()`, which also contains the uploaded files. As of Laravel 13.50, a request is rejected when an uploaded file is among its input as well.
 
 ## Full FormRequest example:
 
